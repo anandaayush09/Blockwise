@@ -22,3 +22,9 @@ evals/results/
 *.parquet
 # Graphify generated output
 graphify-out/*
+
+# literature: keep the README and notes, not third-party PDFs
+literature/*.pdf
+
+# archived India datasets (large, third-party)
+data/Karnataka-SLDC/

@@ -2,7 +2,7 @@
 
 Owns: calling the independent constraint checker, reading its violations, and writing the
 operator-facing explanation: what the schedule does, why (cheapest mix, battery use,
-exposure to DSM), what the risks are, which clauses matter.
+exposure to imbalance cost), what the risks are, which clauses matter.
 
 Must NOT: re-derive costs or constraints itself, approve a schedule the checker failed, or
 state a number that is not in a tool result. It is an evaluator, not a second optimiser.

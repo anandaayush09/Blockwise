@@ -1,9 +1,9 @@
-"""DAM and RTM price forecasters, block-wise.
+"""Day-ahead, intraday and reBAP (imbalance price) forecasters, block-wise.
 
 Owns: P10/P50/P90 price paths per block for each market.
 
 Must NOT: forecast outside the exchange's price caps (clip consistently with settlement; VERIFY caps).
-Must NOT: treat DAM and RTM as the same problem; their information sets and timing differ.
+Must NOT: treat day-ahead and intraday as the same problem; their information sets and timing differ.
 
 DECISION(ADR-0004): modelling approach. Consider how price spikes (tails) enter the optimiser.
 """
@@ -17,11 +17,16 @@ from blockwise.data.store import TimeSeriesStore
 from blockwise.schemas import PriceForecast
 
 
-def train(store: TimeSeriesStore, market: Literal["DAM", "RTM"], train_end: date) -> str:
+def train(
+    store: TimeSeriesStore, market: Literal["day_ahead", "intraday", "rebap"], train_end: date
+) -> str:
     raise NotImplementedError
 
 
 def forecast_prices(
-    store: TimeSeriesStore, market: Literal["DAM", "RTM"], target_date: date, as_of: datetime
+    store: TimeSeriesStore,
+    market: Literal["day_ahead", "intraday", "rebap"],
+    target_date: date,
+    as_of: datetime,
 ) -> PriceForecast:
     raise NotImplementedError

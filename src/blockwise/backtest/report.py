@@ -1,6 +1,6 @@
-"""Turn backtest results into the INR savings table and the README numbers.
+"""Turn backtest results into the EUR savings table and the README numbers.
 
-Owns: totals and breakdowns by month/season/weekday, savings vs naive in INR and %, share of the
+Owns: totals and breakdowns by month/season/weekday, savings vs naive in EUR and %, share of the
 oracle gap captured, and confidence intervals (e.g. bootstrap over days) so a lucky month is
 not reported as a result.
 

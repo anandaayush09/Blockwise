@@ -1,16 +1,18 @@
 # Backtest protocol (ADR-0008). Decide, write the reasoning in the ADR, then fill.
+timezone: "Europe/Berlin"   # delivery days are local days: 92, 96 or 100 quarter-hours (ADR-0015)
 period:
-  start: null            # first test day (6-12 months, per the project brief)
+  start: null            # first test day; 15-minute day-ahead exists from delivery day 2025-10-01
   end: null
   train_end: null        # everything before this is training only; never tune on the test window
 as_of:
-  dam_decision_time_ist: null   # VERIFY from exchange rules: features must stop before this on D-1
-  rtm_decision_lead_blocks: null
+  day_ahead_decision_time_local: null   # VERIFY from exchange rules: features must stop before this on D-1
+  intraday_decision_lead_blocks: null
+  rebap_publication_lag: null           # VERIFY: reBAP is published later than delivery; never use it as a feature before then
 baselines:
-  naive_demand: "same_block_last_week"   # candidate; confirm in ADR-0008
-  naive_procurement: null                # e.g. "buy forecast gap at DAM, settle residual at DSM"
+  naive_demand: "same_block_last_week"   # candidate; confirm in ADR-0008. TSO load forecasts are a second baseline
+  naive_procurement: null                # e.g. "buy forecast gap at day-ahead, settle residual at reBAP"
 oracle:
   enabled: true          # perfect-foresight optimum = upper bound on possible savings
 report:
-  currency: "INR"
+  currency: "EUR"
   group_by: ["month", "season", "weekday_vs_weekend"]

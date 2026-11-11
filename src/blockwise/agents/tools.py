@@ -5,14 +5,14 @@ model, ``run``), concrete tools wrapping the deterministic components, and a reg
 produces ToolSpec lists for the LLM and executes calls with logging.
 
 Tool descriptions are prompts. Write them like API docs for a careful colleague: what it
-returns, units (MW vs MWh, INR vs INR crore), when NOT to use it. Test them with ambiguous
+returns, units (MW vs MWh, EUR vs EUR thousand), when NOT to use it. Test them with ambiguous
 questions designed to make an agent pick the wrong tool (evals/datasets/tool_routing.jsonl).
 
 Must NOT: let a tool do anything an agent should not decide alone. Tools that change state
 (submit bids) are not registered here; they sit behind operator approval in the API.
 Must NOT: return free text for numeric results. Return the typed models from schemas.py.
 
-Planned tools: get_net_demand_forecast, get_price_forecast, penalty_quote, run_optimiser,
+Planned tools: get_net_demand_forecast, get_price_forecast, imbalance_quote, run_optimiser,
 check_schedule, search_regulation, get_operator_preferences.
 """
 

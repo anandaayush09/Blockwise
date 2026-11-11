@@ -9,8 +9,8 @@ on:
         description: "Suite to run"
         required: true
         default: regulation_qa
-      budget_inr:
-        description: "Hard budget cap (INR)"
+      budget_eur:
+        description: "Hard budget cap (EUR)"
         required: true
         default: "500"
   # schedule:
@@ -28,7 +28,7 @@ jobs:
       - run: uv python install 3.12
       - run: uv sync --extra dev --extra rag --extra agents --extra evals
       - name: Run suite
-        run: uv run python evals/run_evals.py --suite "${{ inputs.suite }}" --budget-inr "${{ inputs.budget_inr }}"
+        run: uv run python evals/run_evals.py --suite "${{ inputs.suite }}" --budget-eur "${{ inputs.budget_eur }}"
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - uses: actions/upload-artifact@v4

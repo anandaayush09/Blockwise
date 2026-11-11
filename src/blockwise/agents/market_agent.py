@@ -1,6 +1,6 @@
 """Market agent: interprets price forecasts for the plan.
 
-Owns: pulling DAM/RTM history context and forecasts via tools, flagging anomalies (spikes,
+Owns: pulling day-ahead/intraday history context and forecasts via tools, flagging anomalies (spikes,
 cap clipping, stale data) and summarising price risk in plain language.
 
 Must NOT: forecast prices itself or quote any price not returned by a tool. The forecast

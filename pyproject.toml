@@ -1,7 +1,7 @@
 [project]
 name = "blockwise"
 version = "0.0.1"
-description = "Block-wise power procurement copilot for Indian DISCOMs"
+description = "Block-wise power procurement copilot for German suppliers (balance-responsible parties)"
 readme = "README.md"
 requires-python = ">=3.11"
 # Base deps stay light so tests import fast. Heavy libraries live in extras and are

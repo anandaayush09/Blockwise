@@ -5,9 +5,14 @@ every number the LLM may quote has a unit-labelled field here.
 
 Conventions
 -----------
-* All series are length 96, index 0 = block 1 (00:00-00:15 IST).
-* Power in MW, energy in MWh, money in INR, prices in INR/MWh. Units are in field names.
-* Deviation = actual - scheduled; positive = over-drawal (VERIFY against the regulation).
+* A series has one value per quarter-hour block of the local delivery day (Europe/Berlin):
+  92, 96 or 100 values depending on DST. Index 0 = block 1 (00:00-00:15 local).
+  The bounds below only reject impossible lengths; the exact length for a given date is
+  ``timeblocks.blocks_in_day(target_date)`` and must be checked where a series is built
+  (DECISION(ADR-0015): do it in a validator here, or in the components).
+* Power in MW, energy in MWh, money in EUR, prices in EUR/MWh. Units are in field names.
+* Deviation = actual - scheduled; positive = long (surplus) or short position - state the
+  convention from the determination you model (VERIFY).
 * ``as_of`` is the information cutoff used to produce an artefact (leakage control).
 
 Must NOT contain behaviour beyond validation. Domain logic lives in the components.
@@ -20,55 +25,55 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-BlockNumber = Annotated[int, Field(ge=1, le=96)]
-Series96 = Annotated[list[float], Field(min_length=96, max_length=96)]
+BlockNumber = Annotated[int, Field(ge=1, le=100)]
+BlockSeries = Annotated[list[float], Field(min_length=92, max_length=100)]
 
 
 class NetDemandForecast(BaseModel):
-    """Net demand = load - solar - wind, as quantiles per block."""
+    """Net position = portfolio load - PPA solar - PPA wind, as quantiles per block."""
 
     target_date: date
     as_of: datetime
     horizon: Literal["day_ahead", "intraday"]
-    p10_mw: Series96
-    p50_mw: Series96
-    p90_mw: Series96
+    p10_mw: BlockSeries
+    p50_mw: BlockSeries
+    p90_mw: BlockSeries
     model_version: str
 
 
 class PriceForecast(BaseModel):
-    market: Literal["DAM", "RTM"]
+    market: Literal["day_ahead", "intraday", "rebap"]
     target_date: date
     as_of: datetime
-    p10_inr_per_mwh: Series96
-    p50_inr_per_mwh: Series96
-    p90_inr_per_mwh: Series96
+    p10_eur_per_mwh: BlockSeries
+    p50_eur_per_mwh: BlockSeries
+    p90_eur_per_mwh: BlockSeries
     model_version: str
 
 
-class PenaltySegment(BaseModel):
+class ImbalanceSegment(BaseModel):
     block: BlockNumber
     deviation_mw: float
-    band_name: str
-    rate_inr_per_mwh: float
-    amount_inr: float
-    clause_ref: str
+    component_name: str
+    rate_eur_per_mwh: float
+    amount_eur: float
+    rule_ref: str
 
 
-class PenaltyQuote(BaseModel):
-    """Result of the deterministic DSM calculator for a proposed deviation."""
+class ImbalanceQuote(BaseModel):
+    """Result of the deterministic imbalance calculator for a proposed deviation."""
 
     target_date: date
-    segments: list[PenaltySegment]
-    total_inr: float
-    rules_version: str  # which regulation + amendment + effective date was applied
+    segments: list[ImbalanceSegment]
+    total_eur: float
+    rules_version: str  # which determination + effective date was applied
 
 
 class ScheduleBlock(BaseModel):
     block: BlockNumber
     ppa_mw: dict[str, float]  # contract id -> MW
-    dam_mw: float
-    rtm_mw: float
+    day_ahead_mw: float
+    intraday_mw: float
     bess_charge_mw: float
     bess_discharge_mw: float
     bess_soc_mwh: float  # end-of-block state of charge
@@ -77,27 +82,28 @@ class ScheduleBlock(BaseModel):
 class Schedule(BaseModel):
     schedule_id: str
     target_date: date
-    blocks: Annotated[list[ScheduleBlock], Field(min_length=96, max_length=96)]
-    expected_cost_inr: float
-    cost_breakdown_inr: dict[str, float]  # e.g. ppa, dam, rtm, expected_dsm, bess
+    blocks: Annotated[list[ScheduleBlock], Field(min_length=92, max_length=100)]
+    expected_cost_eur: float
+    cost_breakdown_eur: dict[str, float]  # e.g. ppa, day_ahead, intraday, expected_imbalance, bess
     inputs: dict[str, str]  # ids/versions of the forecasts and rules it was built from
 
 
 class DayActuals(BaseModel):
     target_date: date
-    actual_net_demand_mw: Series96
-    dam_mcp_inr_per_mwh: Series96
-    rtm_price_inr_per_mwh: Series96
+    actual_net_demand_mw: BlockSeries
+    day_ahead_price_eur_per_mwh: BlockSeries
+    intraday_price_eur_per_mwh: BlockSeries
+    rebap_eur_per_mwh: BlockSeries
 
 
 class DaySettlement(BaseModel):
     """Realised cost of running a schedule against what actually happened."""
 
     target_date: date
-    purchase_cost_inr: float
-    dsm_cost_inr: float
-    total_cost_inr: float
-    breakdown_inr: dict[str, float]
+    purchase_cost_eur: float
+    imbalance_cost_eur: float
+    total_cost_eur: float
+    breakdown_eur: dict[str, float]
 
 
 class ConstraintViolation(BaseModel):
@@ -138,6 +144,6 @@ class LlmCallRecord(BaseModel):
     prompt_version: str
     input_tokens: int
     output_tokens: int
-    cost_inr: float
+    cost_eur: float
     latency_ms: float
     called_at: datetime

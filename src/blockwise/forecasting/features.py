@@ -27,5 +27,5 @@ def lag_features(history: pd.DataFrame, target_day: date, lags_days: list[int]) 
 
 
 def build_features(day_frame: pd.DataFrame, target_day: date) -> pd.DataFrame:
-    """Assemble the full feature matrix for the 96 blocks of ``target_day``."""
+    """Assemble the full feature matrix for the delivery-day blocks of ``target_day``."""
     raise NotImplementedError

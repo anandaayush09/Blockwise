@@ -35,5 +35,5 @@ def run_context(plan_run_id: str) -> Iterator[None]:
 
 
 def record_llm_cost(plan_run_id: str, input_tokens: int, output_tokens: int, model: str) -> float:
-    """Convert token usage to INR using the pricing table you maintain. Returns the INR cost."""
+    """Convert token usage to EUR using the pricing table you maintain. Returns the EUR cost."""
     raise NotImplementedError

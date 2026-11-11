@@ -2,14 +2,14 @@
 
 Owns:
   * numeric grounding: every number in generated prose must be traceable to a tool result
-    (after allowed formatting: rounding, Indian digit grouping like 1,23,45,678, ₹ crore/lakh
+    (after allowed formatting: rounding, German and English digit grouping like 1.234.567,89 and 1,234,567.89, € symbols, EUR/Euro words, Mio./Mrd. suffixes
     conversions, % signs, units). Anything else is an ungrounded number and fails.
   * citation check: every cited clause must appear in the retrieved chunks.
   * injection screen on retrieved/tool text before it enters a prompt (heuristics + structure,
     not a promise of safety).
 
 Must NOT: use an LLM to judge grounding. This is deterministic code so it can be unit-tested
-and trusted. Decide your tolerance rules (rounding, lakh/crore) explicitly and test them.
+and trusted. Decide your tolerance rules (rounding, thousands separators in both German and English formats, Mio./Mrd.) explicitly and test them.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ class GroundingResult(BaseModel):
 
 
 def extract_numbers(text: str) -> list[str]:
-    """Pull numeric tokens from prose, understanding Indian grouping and unit suffixes."""
+    """Pull numeric tokens from prose, understanding German and English grouping and unit suffixes."""
     raise NotImplementedError
 
 

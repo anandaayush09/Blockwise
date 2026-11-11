@@ -1,12 +1,12 @@
 """Top-level procurement workflow and the human approval gate.
 
 Daily plan = a WORKFLOW (fixed order, cheap, testable), not a free-roaming agent:
-  1. get forecasts (net demand, DAM, RTM)              [tool calls]
+  1. get forecasts (net demand, day-ahead, intraday)              [tool calls]
   2. market agent: sanity-check price forecast, flag anomalies
   3. optimiser tool -> Schedule
   4. constraint checker tool -> violations
   5. if violations: re-solve with adjusted inputs (bounded retries) or escalate
-  6. regulation agent: cite clauses relevant to the residual DSM exposure
+  6. regulation agent: cite clauses relevant to the residual imbalance exposure
   7. critic agent: CriticReport (pass/fail + plain-language explanation)
   8. guardrail: every number in the explanation grounded in tool results
   9. OPERATOR APPROVAL: record ApprovalRecord; nothing irreversible before this

@@ -11,8 +11,8 @@ Write one short post (300-500 words) about **one failure you found and how you f
 
 ## Failure modes to watch for while building (candidates)
 - A backtest saving that vanished after fixing look-ahead leakage.
-- A UTC/IST off-by-one that shifted every block by one.
-- A DSM sign or unit mix-up (% of schedule vs. capacity).
+- A UTC/local off-by-one on a DST day that shifted every block by one.
+- An imbalance sign or unit mix-up (long vs. short position, EUR vs. ct/kWh).
 - Penalty not convex, so the LP gave a strange schedule until binaries were added.
 - Simultaneous battery charge and discharge exploiting a price pattern.
 - Retrieval returning a superseded clause with high confidence.

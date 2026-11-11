@@ -1,6 +1,6 @@
 """Operator memory: preferences that persist across sessions and become optimiser constraints.
 
-Example: "never discharge the battery below 30% before the evening peak" or "cap RTM exposure
+Example: "never discharge the battery below 30% before the evening peak" or "cap intraday exposure
 at X MW". Stored in Postgres, applied through a tool/parameter, and shown to the operator.
 
 Must NOT: let free-text memory silently change the optimiser. A preference must be parsed into

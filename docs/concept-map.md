@@ -7,7 +7,7 @@ Source: your `AI_Engineer_Roadmap_Complete.md`. This shows where each concept is
 | Pydantic models and validation | `schemas.py`, `config.py`, data validation on ingest | 1 |
 | OOP / abstract base classes | `agents/tools.py::BaseTool` and subclasses per tool | 7 |
 | Decorators, context managers | `observability.py`: timing decorator, run-context manager | 1, 10 |
-| asyncio / gather | concurrent IEX and weather fetches in `data/*` | 1 |
+| asyncio / gather | concurrent market-data and weather fetches in `data/*` | 1 |
 | Logging and debugging (no print, no debugger in prod) | structlog everywhere; tool-call logs; tracing | 1, 10 |
 | pytest, mocking, fixtures | spec tests; `FakeLLMClient`; no real API in tests | all |
 | FastAPI: routes, DI, middleware | `api/*` | 4 |
