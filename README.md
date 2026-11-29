@@ -101,6 +101,14 @@ Full stack (Phase 4 onward): `cp .env.example .env`, edit it, then `docker compo
 
 See [docs/runbook.md](docs/runbook.md). Required variables: [.env.example](.env.example).
 
+## Data sources and licences
+
+Raw data is not redistributed; it is gitignored and re-downloaded from the sources below (see [data/README.md](data/README.md)).
+
+- Load, generation, forecasts and day-ahead prices: Bundesnetzagentur | SMARD.de, licensed CC BY 4.0.
+- Imbalance price (reBAP) and intraday index (ID-AEP): netztransparenz.de. Terms of use not yet verified.
+- Weather forecasts: Open-Meteo (previous-runs API), CC BY 4.0. Free for non-commercial use.
+
 ## Docs
 
 [architecture](docs/architecture.md) · [system design](docs/system-design.md) · [domain primer](docs/domain-primer.md) · [assumptions](docs/assumptions.md)

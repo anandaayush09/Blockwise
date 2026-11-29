@@ -49,7 +49,7 @@ Findings from profiling (verified):
 - From 2023-10-01 on, `unterdeckt` equals `ueberdeckt` in every row (a single symmetric price). Keep one column; VERIFY the asymmetry exception (capacity reserve) against the current model description.
 - Extreme values: minimum -6,642.76 and maximum 14,999.99 EUR/MWh; 14.2% of quarter-hours are negative. VERIFY what cap applies in the determination before treating 14,999.99 as a cap.
 - Leakage: this is the value as published today (possibly revised or quality-assured), not the first-published value. Ingestion must respect the publication lag (`rebap_publication_lag` in `configs/backtest.yaml`) and the assumption log should say which version is used.
-- The site's export is slow (minutes). Chrome left the finished file as a `.tmp` in Downloads, so it was copied from there; a second click returned a server error message.
+- The "All data" export is generated server-side and can take several minutes.
 
 ## ID-AEP download log (2026-11-29)
 
@@ -63,14 +63,13 @@ Findings from profiling (verified):
 - Oct 2025 to mid Nov 2026 (about 39,450 joined quarter-hours): ID-AEP minus day-ahead has mean +3.85, std 88.2, 5th to 95th percentile -57 to +70 EUR/MWh. Correlation of ID-AEP with reBAP is 0.86; of day-ahead with reBAP, 0.51; of ID-AEP with day-ahead, 0.63. So ID-AEP tracks the settlement price much more closely than day-ahead does.
 - The day-ahead join assumed the SMARD price file is a complete chronological quarter-hour grid starting 2025-09-30 22:00 UTC (the file passed the row-count checks); treat these figures as approximate until the loader does a proper UTC conversion.
 - Leakage: ID-AEP for a quarter-hour is only known near or after delivery. It cannot be a feature for the D-1 decision. Whether the published values are revised later is unverified.
-- Same export quirk as reBAP: Chrome left the finished file as a `.tmp` in Downloads, so it was copied from there. The `.tmp` can be deleted.
 
 ## Weather download log (2026-11-29)
 
 File: `raw/weather/openmeteo_previous_runs_2024-2026.csv` (about 25 MB, gitignored), from the Open-Meteo **Previous Runs API** (`previous-runs-api.open-meteo.com`, no key). Terms: free for non-commercial use with attribution (CC BY 4.0), per Open-Meteo's published terms; VERIFY before publishing anything built on it.
 
 What was pulled:
-- 10 points (a design choice, change in `omfetch` if you disagree): hamburg, kiel_sh_wind, north_sea_offshore, berlin, hannover, rhine_ruhr, leipzig, frankfurt, stuttgart, munich. They mix load centres, wind regions and solar regions; no weights or capacity-based sampling yet.
+- 10 points (a design choice, not a tuned one): hamburg, kiel_sh_wind, north_sea_offshore, berlin, hannover, rhine_ruhr, leipzig, frankfurt, stuttgart, munich. They mix load centres, wind regions and solar regions; no weights or capacity-based sampling yet.
 - Hourly, UTC, 2024-01-01 to 2026-11-28 (25,512 hours per point, 255,120 rows, no duplicates).
 - Variables: `temperature_2m` (degC), `cloud_cover` (%), `shortwave_radiation` (W/m2), `wind_speed_100m` (**km/h**, the API default). Each in three versions: the latest model run (no suffix), `_previous_day1` (forecast issued 24 h before the valid hour) and `_previous_day2` (48 h before).
 - Model: the API's default blend for Germany (not pinned to one model). VERIFY which model the archive used and whether it changed over time.
@@ -81,3 +80,22 @@ Findings from profiling (verified):
 - The versions really differ: mean absolute difference from the latest run is about 0.7 degC (day1) and 1.0 degC (day2) for temperature, 3.6 and 4.7 km/h for wind, 23 and 27 W/m2 for radiation. So using the latest-run column as a feature would leak.
 - Leakage design point for the day-ahead decision (about 12:00 on D-1, VERIFY gate closure): `_previous_day1` for a valid hour on day D was issued 24 h earlier. That is before the decision for hours before about 12:00 on D, but after it for later hours. Choose per hour (day1 for the morning, day2 for the afternoon and evening) or use day2 throughout, and say which in the assumptions log.
 - The Historical Forecast API (stitched first hours of each run) was deliberately not used: it behaves like a nowcast and would leak into a D-1 decision.
+
+## Reproducing the downloads
+
+SMARD (`https://www.smard.de/en/downloadcenter/download-market-data/`). The page takes a `downloadAttributes` JSON query parameter with `superCategoryId`, `subcategoryId`, `regionId`, `resolution`, `fileType`, and `from`/`to` in epoch milliseconds. IDs used:
+
+| Series | superCategoryId, subcategoryId | regionId |
+|---|---|---|
+| Actual generation | 1, 1 | `DE` |
+| Forecasted generation, day-ahead | 1, 2 | `DE` |
+| Installed generation capacity | 1, 3 | `DE` |
+| Actual consumption | 2, 5 | `DE` |
+| Forecasted consumption | 2, 6 | `DE` |
+| Day-ahead prices | 3, 8 | `DE-LU` |
+
+All with `resolution` `quarterhour` and `fileType` `CSV`. Backtest window: `from` 1759269600000 (2025-10-01 00:00 Europe/Berlin), `to` 1795820400000 (2026-11-28 00:00 Berlin). History window: `from` 1696111200000 (2023-10-01 00:00 Berlin), `to` 1759269600000. One file covers at most two years. SMARD treats `to` as the end of that day in the browser's timezone, hence the overlap and partial last day noted above.
+
+netztransparenz.de: open the reBAP page (`/de-de/Regelenergie/Ausgleichsenergiepreis/reBAP`) or the ID-AEP page (`/de-de/Regelenergie/Ausgleichsenergiepreis/Index-Ausgleichsenergiepreis`), find the export row below the first chart, tick "Alle Daten", choose time zone UTC, and click "CSV Download" once.
+
+Open-Meteo: `GET https://previous-runs-api.open-meteo.com/v1/forecast` with `latitude`, `longitude`, `start_date`, `end_date`, `timezone=UTC` and `hourly` set to `temperature_2m`, `cloud_cover`, `shortwave_radiation`, `wind_speed_100m` plus the same four with `_previous_day1` and `_previous_day2`. Requested in half-year chunks from 2024-01-01 to 2026-11-28 per point. Points (latitude, longitude): hamburg 53.55, 10.00; kiel_sh_wind 54.32, 9.80; north_sea_offshore 54.50, 7.00; berlin 52.52, 13.41; hannover 52.37, 9.73; rhine_ruhr 51.23, 6.78; leipzig 51.34, 12.37; frankfurt 50.11, 8.68; stuttgart 48.78, 9.18; munich 48.14, 11.58. The API snaps each point to its model grid.

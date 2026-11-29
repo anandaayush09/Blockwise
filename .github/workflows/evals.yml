@@ -10,9 +10,8 @@ on:
         required: true
         default: regulation_qa
       budget_eur:
-        description: "Hard budget cap (EUR)"
+        description: "Hard budget cap (EUR); no default until the per-run budget is decided (ADR-0010)"
         required: true
-        default: "500"
   # schedule:
   #   - cron: "30 20 * * *"   # nightly; enable once suites are stable (cron is UTC)
 
