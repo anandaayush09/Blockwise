@@ -34,6 +34,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push (SHA tag only, never :latest)
         run: |
+          IMAGE="$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')"  # ghcr.io requires lowercase
           docker build -t "$IMAGE:${{ steps.meta.outputs.tag }}" .
           docker push "$IMAGE:${{ steps.meta.outputs.tag }}"
 
