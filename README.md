@@ -103,4 +103,4 @@ See [docs/runbook.md](docs/runbook.md). Required variables: [.env.example](.env.
 
 ## Docs
 
-[architecture](docs/architecture.md) · [system design](docs/system-design.md) · [domain primer](docs/domain-primer.md) · [assumptions](docs/assumptions.md) · [concept map](docs/concept-map.md) · [interview prep](docs/interview-prep.md) · [video script](docs/demo-video-script.md)
+[architecture](docs/architecture.md) · [system design](docs/system-design.md) · [domain primer](docs/domain-primer.md) · [assumptions](docs/assumptions.md)

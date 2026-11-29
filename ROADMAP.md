@@ -1,6 +1,6 @@
 # BlockWise Roadmap
 
-~20 weeks at ~10 hrs/week. The phase order follows the order your learning roadmap teaches things (Python -> backend -> LLM -> RAG -> agents -> LLMOps -> polish), so each concept is used in BlockWise right after you learn it. See [docs/concept-map.md](docs/concept-map.md).
+~20 weeks at ~10 hrs/week. The phase order follows the order your learning roadmap teaches things (Python -> backend -> LLM -> RAG -> agents -> LLMOps -> polish), so each concept is used in BlockWise right after you learn it.
 
 **Ground rules**
 1. You write the logic. The skeleton gives you contracts, docstrings and spec tests; every body is `NotImplementedError`.
@@ -119,9 +119,9 @@
 - **Pitfalls:** secrets in layers or git history; evals that cost real money on every commit.
 
 ## Phase 11 - Ship and interview prep (weeks 19-20)
-- [ ] Finish the README (every TODO); record the 2-minute video ([docs/demo-video-script.md](docs/demo-video-script.md))
+- [ ] Finish the README (every TODO); record the 2-minute video
 - [ ] Publish the failure post ([posts/](posts/README.md))
-- [ ] Fill answers in [docs/interview-prep.md](docs/interview-prep.md); rehearse each ADR in 60 seconds, out loud
+- [ ] Prepare interview answers (kept locally, not in the repo); rehearse each ADR in 60 seconds, out loud
 - [ ] Mock interviews: project deep-dive, system design (end on failure modes + monitoring)
 - **Done when:** live demo + video + post are public and you can defend every decision without notes.
 
