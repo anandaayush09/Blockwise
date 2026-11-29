@@ -46,4 +46,4 @@ Prefill vs decode: a long regulation context is a prefill cost (parallel); long 
 
 ## 6. What changes at scale
 
-One DISCOM -> many DISCOMs (multi-tenant data, per-tenant rules), per-block intraday re-planning, model registry, drift monitoring. _TODO_
+One supplier -> many suppliers / balancing groups (multi-tenant data, per-tenant rules), per-block intraday re-planning, model registry, drift monitoring. _TODO_

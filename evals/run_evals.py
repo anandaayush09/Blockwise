@@ -24,7 +24,7 @@ SUITES = [
 ]
 
 
-def run_suite(name: str, budget_inr: float | None) -> dict:
+def run_suite(name: str, budget_eur: float | None) -> dict:
     """Run one suite and return its result dict (metrics, cost, per-case outcomes)."""
     raise NotImplementedError
 
@@ -32,9 +32,9 @@ def run_suite(name: str, budget_inr: float | None) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run BlockWise evals")
     parser.add_argument("--suite", choices=SUITES, required=True)
-    parser.add_argument("--budget-inr", type=float, default=None)
+    parser.add_argument("--budget-eur", type=float, default=None)
     args = parser.parse_args()
-    run_suite(args.suite, args.budget_inr)
+    run_suite(args.suite, args.budget_eur)
     return 0
 
 

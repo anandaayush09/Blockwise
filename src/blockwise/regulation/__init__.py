@@ -1,1 +1,1 @@
-"""DSM regulation: deterministic penalty calculation and clause retrieval."""
+"""Imbalance-settlement rules: deterministic cost calculation and clause retrieval."""

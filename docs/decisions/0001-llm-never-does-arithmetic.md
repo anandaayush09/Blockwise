@@ -15,13 +15,13 @@ Procurement decisions involve money. A plausible-sounding but wrong number (a pe
 Option 2. Forecasts, penalties, optimisation and constraint checks are deterministic tools. The LLM decides which to call and in what order, and writes the explanation using only values returned by tools.
 
 ## Why
-- Reproducibility: the same inputs give the same ₹ number, and the backtest can use the same code path.
+- Reproducibility: the same inputs give the same EUR number, and the backtest can use the same code path.
 - Auditability: every number in an explanation maps to a recorded tool call.
 - Testability: tools get unit tests; the LLM layer gets grounding checks.
 
 ## Consequences
 - Need a numeric-grounding guardrail (`agents/guardrails.py`): any number in prose that is not in a tool result fails the run.
-- Tool outputs must carry units; tool descriptions must be unambiguous (MW vs MWh, ₹ vs ₹ crore).
+- Tool outputs must carry units; tool descriptions must be unambiguous (MW vs MWh, EUR vs EUR thousand).
 - The LLM cannot "fix" a wrong tool output; errors surface as errors.
 - The critic and the optimiser use independent code (`optimiser/checks.py`), so a bug has to appear twice to slip through.
 

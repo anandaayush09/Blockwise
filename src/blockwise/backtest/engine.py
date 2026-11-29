@@ -19,5 +19,5 @@ from blockwise.backtest.policies import Policy
 
 
 def run_backtest(policies: list[Policy], start: date, end: date) -> pd.DataFrame:
-    """One row per (date, policy): purchase_cost_inr, dsm_cost_inr, total_cost_inr, plus model/rules versions."""
+    """One row per (date, policy): purchase_cost_eur, imbalance_cost_eur, total_cost_eur, plus model/rules versions."""
     raise NotImplementedError

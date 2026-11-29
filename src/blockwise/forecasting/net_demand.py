@@ -1,9 +1,9 @@
-"""Net-demand forecaster (day-ahead and intraday), 96 blocks, with uncertainty.
+"""Net-position forecaster (day-ahead and intraday), delivery-day blocks, with uncertainty.
 
 Owns: training, loading and running the model; producing P10/P50/P90.
 
 Must NOT: peek past ``as_of``. Must NOT: return point forecasts only; the optimiser and the
-DSM risk term need the spread.
+imbalance risk term need the spread.
 
 DECISION(ADR-0004): model family and how quantiles are produced.
 Intraday: forecast residual blocks given actuals so far; the horizon shrinks through the day.

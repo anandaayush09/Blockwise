@@ -3,8 +3,8 @@
 A policy maps (target_date, as_of information) -> Schedule. All policies see the same
 information set and are settled by the same ``settle_day``.
 
-  * NaivePolicy: the baseline (ADR-0008), e.g. same-block-last-week demand, buy the gap at DAM,
-    residual left to DSM. It must be a defensible baseline a real DISCOM might use.
+  * NaivePolicy: the baseline (ADR-0008), e.g. same-block-last-week demand, buy the gap at day-ahead,
+    residual left to the imbalance price (reBAP). It must be a defensible baseline a real supplier might use.
   * BlockWisePolicy: forecasts -> optimiser (no LLM involved in the numbers).
   * OraclePolicy: optimiser with perfect foresight (upper bound; uses actuals, never deployable).
 

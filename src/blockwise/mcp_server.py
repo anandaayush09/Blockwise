@@ -1,6 +1,6 @@
 """MCP server exposing BlockWise's deterministic tools to any MCP client.
 
-Owns: registering the read-only tools (forecast lookup, penalty quote, constraint check)
+Owns: registering the read-only tools (forecast lookup, imbalance quote, constraint check)
 as MCP tools, reusing the same implementations as agents/tools.py.
 
 Must NOT: expose anything that submits bids or changes state. Those require the operator

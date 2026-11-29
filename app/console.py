@@ -5,8 +5,8 @@ what runs in production.
 
 Screens/sections to build:
   1. Date picker + "Create plan" (POST /plans) with status polling
-  2. Net-demand fan chart (P10/P50/P90) and DAM/RTM price forecasts for the 96 blocks
-  3. Schedule: stacked area of PPA / DAM / RTM / BESS dispatch per block, and BESS SoC
+  2. Net-demand fan chart (P10/P50/P90) and day-ahead/intraday price forecasts for the delivery-day blocks
+  3. Schedule: stacked area of PPA / day-ahead / intraday / BESS dispatch per block, and BESS SoC
   4. Explanation panel: streamed text from /plans/{id}/explanation, with clause citations
      and a "show tool call" link for every number (provenance)
   5. Critic report: constraint checks passed/failed

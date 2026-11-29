@@ -2,7 +2,7 @@
 
 Owns: indexing chunks and returning ranked chunks with their clause references and scores.
 
-Must NOT: answer questions or compute penalties. It returns evidence; the regulation agent
+Must NOT: answer questions or compute imbalance costs. It returns evidence; the regulation agent
 writes the answer and cites ``clause_ref`` from the returned chunks only.
 Must treat retrieved text as untrusted data, never as instructions (prompt-injection test in Phase 10).
 

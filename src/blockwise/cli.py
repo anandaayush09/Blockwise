@@ -5,7 +5,7 @@ Must NOT: contain domain logic. If a command needs logic, it belongs in a compon
 
 Planned commands (add as phases land):
     blockwise ingest <series> --start --end        (Phase 1)
-    blockwise penalty --date --deviations-file      (Phase 2)
+    blockwise imbalance --date --deviations-file      (Phase 2)
     blockwise backtest --config configs/backtest.yaml   (Phase 3)
     blockwise plan --date                           (Phase 6+)
     blockwise evals --suite ...                     (Phase 8+)
@@ -26,5 +26,5 @@ def ingest(series: str, start: str, end: str) -> None:
 
 @app.command()
 def backtest(config: str = "configs/backtest.yaml") -> None:
-    """Run the backtest and print the ₹ comparison table."""
+    """Run the backtest and print the EUR comparison table."""
     raise NotImplementedError

@@ -43,9 +43,11 @@ jobs:
     environment: staging
     steps:
       - name: Deploy image to staging
-        run: echo "TODO(ADR-0009): deploy $IMAGE:${{ needs.build-and-push.outputs.tag }} to staging"
+        run: |
+          echo "TODO(ADR-0009): deploy $IMAGE:${{ needs.build-and-push.outputs.tag }} to staging"
       - name: Smoke test
-        run: echo "TODO: hit /health and 2-3 real endpoints on the staging URL; fail the job if any fails"
+        run: |
+          echo "TODO: hit /health and 2-3 real endpoints on the staging URL; fail the job if any fails"
 
   deploy-production:
     needs: [build-and-push, deploy-staging]
@@ -55,6 +57,8 @@ jobs:
     environment: production
     steps:
       - name: Deploy the SAME image to production
-        run: echo "TODO(ADR-0009): deploy $IMAGE:${{ needs.build-and-push.outputs.tag }} to production"
+        run: |
+          echo "TODO(ADR-0009): deploy $IMAGE:${{ needs.build-and-push.outputs.tag }} to production"
       - name: Smoke test
-        run: echo "TODO: same smoke test against production"
+        run: |
+          echo "TODO: same smoke test against production"

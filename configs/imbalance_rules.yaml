@@ -1,0 +1,30 @@
+# Imbalance settlement as DATA ("rules-as-code").
+# Every value is null until YOU read the determination and fill it in, with the clause.
+# The regulation agent only CITES clauses; imbalance.py CALCULATES from this file.
+# (ADR-0003: how to encode, and how to keep it in sync with the regulation text.)
+#
+# Germany: the balancing-group (Bilanzkreis) imbalance is settled per quarter-hour at the
+# uniform imbalance price (reBAP, netztransparenz.de). Sources to read: EU Electricity
+# Balancing Guideline (Reg. 2017/2195), BNetzA determinations (BK6-...), MaBiS.
+regulation:
+  name: null            # e.g. the determination you modelled, with its number
+  effective_from: null  # date (rules changed over time - the backtest must use the rules in force on each day)
+  source_url: null
+  document_path: null   # file under data/regulations/
+
+# Deviation = actual - scheduled, per quarter-hour. State the sign convention from the text.
+reference_price:
+  definition: null      # VERIFY: reBAP, and whether one price or separate prices for long/short positions
+  clause_ref: null
+
+components:             # elements of the price or charge, as defined in the text you model
+  - name: null
+    formula: null       # VERIFY: e.g. a scarcity component, caps, aFRR/mFRR price inputs
+    clause_ref: null
+
+caps_and_floors:
+  max_price_eur_per_mwh: null
+  min_price_eur_per_mwh: null
+  clause_ref: null
+
+additional_charges: []  # e.g. any surcharges in the text you model

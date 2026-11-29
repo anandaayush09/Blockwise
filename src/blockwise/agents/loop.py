@@ -34,6 +34,6 @@ async def run_loop(
     user_message: str,
     plan_run_id: str,
     max_steps: int = 8,
-    budget_inr: float | None = None,
+    budget_eur: float | None = None,
 ) -> LoopResult:
     raise NotImplementedError

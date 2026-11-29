@@ -1,6 +1,6 @@
 # BlockWise
 
-> Block-wise power procurement copilot for Indian DISCOMs.
+> Block-wise power procurement copilot for German suppliers (balance-responsible parties).
 
 **Status:** skeleton. Nothing is implemented yet; see [ROADMAP.md](ROADMAP.md).
 
@@ -12,7 +12,7 @@
 
 ## What it does
 
-_TODO (2-3 sentences, your words)._ A DISCOM buys power for 96 fifteen-minute blocks a day across long-term PPAs, the day-ahead market (DAM), the real-time market (RTM) and battery storage (BESS). It overpays at peak prices and pays deviation (DSM) penalties when actual demand misses the schedule. BlockWise forecasts net demand and prices, computes penalties, optimises the purchase split, and has an agent explain the schedule for an operator to approve.
+_TODO (2-3 sentences, your words)._ A German supplier buys power for every quarter-hour of the delivery day (92, 96 or 100 blocks, depending on daylight saving time) across long-term PPAs, the day-ahead auction, the intraday market and battery storage (BESS). It overpays at peak prices and pays the imbalance price (reBAP) when actual consumption misses the schedule. BlockWise forecasts net position and prices, computes imbalance costs, optimises the purchase split, and has an agent explain the schedule for an operator to approve.
 
 **Design rule:** the LLM never does arithmetic. It chooses which tools to call and explains their results; deterministic code produces every number. See [ADR-0001](docs/decisions/0001-llm-never-does-arithmetic.md).
 
@@ -21,23 +21,23 @@ _TODO (2-3 sentences, your words)._ A DISCOM buys power for 96 fifteen-minute bl
 ```mermaid
 flowchart LR
     subgraph Data
-      IEX[(IEX DAM/RTM history)] --> Store
+      MKT[(Day-ahead / intraday / reBAP history)] --> Store
       Dem[(Demand, solar, wind)] --> Store
       Wx[(Weather)] --> Store
       Store[(Time-series store<br/>as-of reads)]
     end
     subgraph Tools["Deterministic tools (all numbers come from here)"]
-      F[Net-demand forecast<br/>P10/P50/P90 x 96]
-      P[Price forecast<br/>DAM + RTM x 96]
-      D[DSM penalty calculator<br/>rules-as-code]
-      O[MILP optimiser<br/>PPA / DAM / RTM / BESS]
+      F[Net-position forecast<br/>P10/P50/P90 per block]
+      P[Price forecast<br/>day-ahead + intraday per block]
+      D[Imbalance-cost calculator<br/>rules-as-code]
+      O[MILP optimiser<br/>PPA / day-ahead / intraday / BESS]
       C[Constraint checker]
     end
     Store --> F & P
     F & P & D --> O --> C
     subgraph Agents["LLM layer (chooses tools, explains, cites)"]
       MA[Market agent]
-      RA[Regulation agent<br/>RAG over DSM text]
+      RA[Regulation agent<br/>RAG over imbalance rules (DE/EN)]
       CA[Critic agent]
     end
     MA -. calls .-> P
@@ -55,19 +55,19 @@ All rows start empty and are filled by `evals/run_evals.py` and the backtest. Nu
 
 | Component | Metric | Baseline | BlockWise | Notes |
 |---|---|---|---|---|
-| Net-demand forecast (day-ahead) | MAPE / pinball loss | _TODO_ | _TODO_ | |
-| DAM price forecast | MAE (₹/MWh) | _TODO_ | _TODO_ | |
-| RTM price forecast | MAE (₹/MWh) | _TODO_ | _TODO_ | |
+| Net-position forecast (day-ahead) | MAPE / pinball loss | _TODO_ | _TODO_ | |
+| Day-ahead price forecast | MAE (EUR/MWh) | _TODO_ | _TODO_ | |
+| Intraday price forecast | MAE (EUR/MWh) | _TODO_ | _TODO_ | |
 | Regulation RAG | context recall / faithfulness | _TODO_ | _TODO_ | RAGAS |
 | Regulation RAG | citation accuracy | - | _TODO_ | clause cited actually supports the answer |
 | Critic | injected-violation detection rate | - | _TODO_ | |
 | Agent | tool-routing accuracy | - | _TODO_ | adversarial prompts |
 | Agent | ungrounded numbers per explanation | - | _TODO_ | target 0 |
-| Cost / latency | ₹ and seconds per plan run | - | _TODO_ | |
+| Cost / latency | EUR and seconds per plan run | - | _TODO_ | |
 
-### Backtest (₹)
+### Backtest (EUR)
 
-| Period | Baseline cost (₹) | BlockWise cost (₹) | Savings (₹) | Savings (%) | Oracle gap captured |
+| Period | Baseline cost (EUR) | BlockWise cost (EUR) | Savings (EUR) | Savings (%) | Oracle gap captured |
 |---|---|---|---|---|---|
 | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
 
@@ -101,6 +101,14 @@ Full stack (Phase 4 onward): `cp .env.example .env`, edit it, then `docker compo
 
 See [docs/runbook.md](docs/runbook.md). Required variables: [.env.example](.env.example).
 
+## Data sources and licences
+
+Raw data is not redistributed; it is gitignored and re-downloaded from the sources below (see [data/README.md](data/README.md)).
+
+- Load, generation, forecasts and day-ahead prices: Bundesnetzagentur | SMARD.de, licensed CC BY 4.0.
+- Imbalance price (reBAP) and intraday index (ID-AEP): netztransparenz.de. Terms of use not yet verified.
+- Weather forecasts: Open-Meteo (previous-runs API), CC BY 4.0. Free for non-commercial use.
+
 ## Docs
 
-[architecture](docs/architecture.md) · [system design](docs/system-design.md) · [domain primer](docs/domain-primer.md) · [assumptions](docs/assumptions.md) · [concept map](docs/concept-map.md) · [interview prep](docs/interview-prep.md) · [video script](docs/demo-video-script.md)
+[architecture](docs/architecture.md) · [system design](docs/system-design.md) · [domain primer](docs/domain-primer.md) · [assumptions](docs/assumptions.md)
