@@ -7,7 +7,7 @@ Target market: Germany (DE-LU). The archived India datasets (`data/raw/` Grid-In
 | Series | Granularity | Source (URL) | Licence / terms | Period available | Gaps or revisions | Local path |
 |---|---|---|---|---|---|---|
 | Day-ahead price (DE-LU) | 15 minutes from 2025-10-01, hourly before | SMARD / ENTSO-E / Energy-Charts (VERIFY) | SMARD: CC BY 4.0 (VERIFY) | | | data/raw/ |
-| Intraday price | quarter-hour ID1/ID3 exist, but no free bulk source found (2026-11-29): EPEX history is a paid product (free only for trading members); Energy-Charts shows ID1/ID3 charts but states spot-market price data is licensed from EPEX/EEX and may not be redistributed, and its API has no intraday endpoint | EPEX webshop (paid); Energy-Charts (licence blocks bulk use) | restricted | n/a | not downloaded: decision needed in ADR-0002 / assumption A3. Tried the Energy-Charts chart export (2026-11-29): it lists only generation and day-ahead columns even with ID1/ID3 switched on, so intraday is deliberately excluded from export (EPEX licence). Not extracted from the rendered chart. Substitute found and downloaded 2026-11-29: ID-AEP (TSO intraday price index, netztransparenz.de), see log below. | raw/CSV Files/ID_AEP_all_UTC_2020-2026.csv |
+| Intraday price | quarter-hour ID1/ID3 exist, but no free bulk source found (2026-11-29): EPEX history is a paid product (free only for trading members); Energy-Charts shows ID1/ID3 charts but states spot-market price data is licensed from EPEX/EEX and may not be redistributed, and its API has no intraday endpoint | EPEX webshop (paid); Energy-Charts (licence blocks bulk use) | restricted | n/a | not downloaded: decision needed in ADR-0002 / assumption A3. Tried the Energy-Charts chart export (2026-11-29): it lists only generation and day-ahead columns even with ID1/ID3 switched on, so intraday is deliberately excluded from export (EPEX licence). Not extracted from the rendered chart. Substitute found and downloaded 2026-11-29: ID-AEP (TSO intraday price index, netztransparenz.de), see log below. | raw/CSV Files/08_intraday_index_ID-AEP_2020_to_2026_UTC.csv |
 | reBAP (imbalance price) | 15 minutes | netztransparenz.de | | | quality-assured about the 20th working day of the next month (VERIFY) | data/raw/ |
 | Load (actual and TSO forecast) | 15 minutes | SMARD / ENTSO-E | | | | data/raw/ |
 | Solar generation (actual and forecast) | 15 minutes | SMARD / ENTSO-E | | | | data/raw/ |
@@ -41,7 +41,7 @@ Findings from profiling (verified):
 
 ## reBAP download log (2026-11-28)
 
-File: `raw/CSV Files/reBAP_all_UTC_2013-2026.csv`, from netztransparenz.de (reBAP page, chart export "All data", time zone UTC). Semicolon-separated, German decimal comma, `N.A.` for unpublished values. Columns: `Datum;Zeitzone;von;bis;Einheit;reBAP unterdeckt;reBAP ueberdeckt`.
+File: `raw/CSV Files/07_imbalance_price_reBAP_2013_to_2026_UTC.csv`, from netztransparenz.de (reBAP page, chart export "All data", time zone UTC). Semicolon-separated, German decimal comma, `N.A.` for unpublished values. Columns: `Datum;Zeitzone;von;bis;Einheit;reBAP unterdeckt;reBAP ueberdeckt`.
 
 Findings from profiling (verified):
 - 451,392 quarter-hours, 2013-12-31 23:00 UTC to 2026-11-15 22:45 UTC, no gaps, no duplicate timestamps. UTC means no DST ambiguity.
@@ -53,7 +53,7 @@ Findings from profiling (verified):
 
 ## ID-AEP download log (2026-11-29)
 
-File: `raw/CSV Files/ID_AEP_all_UTC_2020-2026.csv`, from netztransparenz.de (Index Ausgleichsenergiepreis page, "All data", UTC). Semicolon-separated, German decimal comma. Columns: `Datum von;(Uhrzeit) von;Zeitzone;(Uhrzeit) bis;Zeitzone;ID AEP in EUR/MWh`.
+File: `raw/CSV Files/08_intraday_index_ID-AEP_2020_to_2026_UTC.csv`, from netztransparenz.de (Index Ausgleichsenergiepreis page, "All data", UTC). Semicolon-separated, German decimal comma. Columns: `Datum von;(Uhrzeit) von;Zeitzone;(Uhrzeit) bis;Zeitzone;ID AEP in EUR/MWh`.
 
 What it is (from the page): the TSOs' intraday price index. Volume-weighted average price of the last trades of the quarter-hour product in the German continuous intraday market, counting trades until 500 MW of volume is reached (hourly-product trades are added if the quarter-hour product trades less than 500 MW; undefined if the total is under 500 MW). It is a late-intraday price, not an early one (not ID1/ID3). VERIFY the exact current model description before quoting it.
 
@@ -66,7 +66,7 @@ Findings from profiling (verified):
 
 ## Weather download log (2026-11-29)
 
-File: `raw/weather/openmeteo_previous_runs_2024-2026.csv` (about 25 MB, gitignored), from the Open-Meteo **Previous Runs API** (`previous-runs-api.open-meteo.com`, no key). Terms: free for non-commercial use with attribution (CC BY 4.0), per Open-Meteo's published terms; VERIFY before publishing anything built on it.
+File: `raw/weather/09_weather_forecasts_2024_to_2026_UTC.csv` (about 25 MB, gitignored), from the Open-Meteo **Previous Runs API** (`previous-runs-api.open-meteo.com`, no key). Terms: free for non-commercial use with attribution (CC BY 4.0), per Open-Meteo's published terms; VERIFY before publishing anything built on it.
 
 What was pulled:
 - 10 points (a design choice, not a tuned one): hamburg, kiel_sh_wind, north_sea_offshore, berlin, hannover, rhine_ruhr, leipzig, frankfurt, stuttgart, munich. They mix load centres, wind regions and solar regions; no weights or capacity-based sampling yet.
@@ -99,3 +99,26 @@ All with `resolution` `quarterhour` and `fileType` `CSV`. Backtest window: `from
 netztransparenz.de: open the reBAP page (`/de-de/Regelenergie/Ausgleichsenergiepreis/reBAP`) or the ID-AEP page (`/de-de/Regelenergie/Ausgleichsenergiepreis/Index-Ausgleichsenergiepreis`), find the export row below the first chart, tick "Alle Daten", choose time zone UTC, and click "CSV Download" once.
 
 Open-Meteo: `GET https://previous-runs-api.open-meteo.com/v1/forecast` with `latitude`, `longitude`, `start_date`, `end_date`, `timezone=UTC` and `hourly` set to `temperature_2m`, `cloud_cover`, `shortwave_radiation`, `wind_speed_100m` plus the same four with `_previous_day1` and `_previous_day2`. Requested in half-year chunks from 2024-01-01 to 2026-11-28 per point. Points (latitude, longitude): hamburg 53.55, 10.00; kiel_sh_wind 54.32, 9.80; north_sea_offshore 54.50, 7.00; berlin 52.52, 13.41; hannover 52.37, 9.73; rhine_ruhr 51.23, 6.78; leipzig 51.34, 12.37; frankfurt 50.11, 8.68; stuttgart 48.78, 9.18; munich 48.14, 11.58. The API snaps each point to its model grid.
+
+## Local file names
+
+Downloads were renamed on 2026-12-07 to a numbered scheme. After downloading again, rename to match.
+
+| Local name | Name as downloaded |
+|---|---|
+| `01_actual_load_2023-10_to_2025-10.csv` | `Actual_consumption_202310010000_202510012030_Quarterhour.csv` |
+| `01_actual_load_2025-10_to_2026-11.csv` | `Actual_consumption_202510010000_202611281930_Quarterhour.csv` |
+| `02_load_forecast_2023-10_to_2025-10.csv` | `Forecasted_consumption_202310010000_202510012030_Quarterhour.csv` |
+| `02_load_forecast_2025-10_to_2026-11.csv` | `Forecasted_consumption_202510010000_202611281930_Quarterhour.csv` |
+| `03_actual_generation_2023-10_to_2025-10.csv` | `Actual_generation_202310010000_202510012030_Quarterhour.csv` |
+| `03_actual_generation_2025-10_to_2026-11.csv` | `Actual_generation_202510010000_202611281930_Quarterhour.csv` |
+| `04_generation_forecast_dayahead_2023-10_to_2025-10.csv` | `Forecasted_generation_Day-Ahead_202310010000_202510012030_Quarterhour.csv` |
+| `04_generation_forecast_dayahead_2025-10_to_2026-11.csv` | `Forecasted_generation_Day-Ahead_202510010000_202611281930_Quarterhour.csv` |
+| `05_dayahead_price_2023-10_to_2025-10.csv` | `Day-ahead_prices_202310010000_202510012030_Quarterhour.csv` |
+| `05_dayahead_price_2025-10_to_2026-11.csv` | `Day-ahead_prices_202510010000_202611281930_Quarterhour.csv` |
+| `06_installed_capacity_2025-10_to_2026-11.csv` | `Installed_generation_capacity_202510010000_202611281930_Quarterhour.csv` |
+| `07_imbalance_price_reBAP_2013_to_2026_UTC.csv` | `reBAP_all_UTC_2013-2026.csv` |
+| `08_intraday_index_ID-AEP_2020_to_2026_UTC.csv` | `ID_AEP_all_UTC_2020-2026.csv` |
+| `09_weather_forecasts_2024_to_2026_UTC.csv` | `openmeteo_previous_runs_2024-2026.csv` |
+
+The superseded copies in `raw/Excel Files/` use the same numbers with the suffix `_old.xlsx`.
