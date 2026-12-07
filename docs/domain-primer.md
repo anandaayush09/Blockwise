@@ -14,6 +14,11 @@ Your portfolio load is not public. ADR-0002 states what proxy you use (a TSO con
 - Energy in a block = MW x 0.25 h = MWh. Block cost = MW x 0.25 x EUR/MWh.
 - VERIFY: block numbering on DST days in each data source (SMARD, ENTSO-E, EPEX) so you do not shift by one.
 
+The weather data has hourly temperature and cloud cover values and they are the values at that particular instant of timestamp.
+I am choosing the forward fill method to cover in the intermediate quartely hour values
+https://open-meteo.com/en/docs
+
+
 ## 3. The markets
 | Market | What it is | Resolution | VERIFY |
 |---|---|---|---|
@@ -21,10 +26,17 @@ Your portfolio load is not public. ADR-0002 states what proxy you use (a TSO con
 | **Intraday** (continuous + auctions) | Trading closer to delivery, quarter-hour products | quarter-hour | lead times and gate closure; which free data exists (full history is sold by EPEX) |
 | **Balancing / imbalance** | Residual position settled after delivery at the **reBAP** | quarter-hour | sign convention; one price or two; caps; publication lag |
 
+Gate Closure Time is 12:00 CET
+The gate closure time (GCT) for the Single Day-Ahead Coupling (SDAC) day-ahead auction in the DE-LU bidding zone is 12:00 CET on the day before delivery (D-1)
+
 Price-taker assumption: your purchases are small relative to the market, so they do not move prices. State this as A1 in [assumptions.md](assumptions.md); it overstates savings if the portfolio is large.
 
 ## 4. Net position
 Net position = portfolio load - PPA solar - PPA wind. Solar and wind under pay-as-produced PPAs reduce what you must buy, but add forecast error because they depend on weather. VERIFY: whether your load series already includes embedded (behind-the-meter) solar (check the SMARD / ENTSO-E definition).
+
+Because German Transmission System Operators (TSOs) cannot meter rooftop solar electricity generated and consumed directly behind a household or commercial meter in real time, that self-consumed portion never enters the public grid and is omitted from the live load series. (Surplus solar fed into the grid, however, is estimated by TSOs and included in both generation and grid load.)
+
+ENTSO-E is the pan-European central data hub and association of Transmission System Operators (TSOs), whereas SMARD is Germany’s national electricity market portal that republishes ENTSO-E data in a user-friendly format. A bidding zone is a geographic region within the European power market where electricity is traded at a single uniform wholesale price without physical grid congestion limits.
 
 ## 5. Contracts and storage
 - **PPA** (power purchase agreement): long-term supply at a contract price. Pay-as-produced PPAs follow the output of the plant; baseload PPAs deliver a fixed profile.
