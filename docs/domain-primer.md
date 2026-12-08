@@ -144,6 +144,4 @@ MW (power), MWh (energy), EUR, EUR/MWh. German text writes `1.234.567,89`; Engli
 - [x] DST block numbering in each source
 
 ## 10. Still to be verified
-- **Intraday closing time:** confirm in the exchange rules how long before delivery continuous trading closes (secondary sources say 5 minutes).
-- **ID-AEP publication and revisions:** how soon values are published and whether they change later. This decides when a backtest may use them.
-- **Article 54(6):** confirm that this paragraph of Regulation (EU) 2017/2195 defines the imbalance sign.
+These checks are on hold and logged in [open-items.md](open-items.md).

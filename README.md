@@ -106,7 +106,7 @@ See [docs/runbook.md](docs/runbook.md). Required variables: [.env.example](.env.
 Raw data is not redistributed; it is gitignored and re-downloaded from the sources below (see [data/README.md](data/README.md)).
 
 - Load, generation, forecasts and day-ahead prices: Bundesnetzagentur | SMARD.de, licensed CC BY 4.0.
-- Imbalance price (reBAP) and intraday index (ID-AEP): netztransparenz.de. Terms of use not yet verified.
+- Imbalance price (reBAP) and intraday index (ID-AEP): netztransparenz.de. No data licence found; the site carries a copyright notice, so the values are not redistributed here.
 - Weather forecasts: Open-Meteo (previous-runs API), CC BY 4.0. Free for non-commercial use.
 
 ## Docs

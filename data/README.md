@@ -6,15 +6,18 @@ Target market: Germany (DE-LU). The archived India datasets (`data/raw/` Grid-In
 
 | Series | Granularity | Source (URL) | Licence / terms | Period available | Gaps or revisions | Local path |
 |---|---|---|---|---|---|---|
-| Day-ahead price (DE-LU) | 15 minutes from 2025-10-01, hourly before | SMARD / ENTSO-E / Energy-Charts (VERIFY) | SMARD: CC BY 4.0 (VERIFY) | | | data/raw/ |
-| Intraday price | quarter-hour ID1/ID3 exist, but no free bulk source found (2026-11-29): EPEX history is a paid product (free only for trading members); Energy-Charts shows ID1/ID3 charts but states spot-market price data is licensed from EPEX/EEX and may not be redistributed, and its API has no intraday endpoint | EPEX webshop (paid); Energy-Charts (licence blocks bulk use) | restricted | n/a | not downloaded: decision needed in ADR-0002 / assumption A3. Tried the Energy-Charts chart export (2026-11-29): it lists only generation and day-ahead columns even with ID1/ID3 switched on, so intraday is deliberately excluded from export (EPEX licence). Not extracted from the rendered chart. Substitute found and downloaded 2026-11-29: ID-AEP (TSO intraday price index, netztransparenz.de), see log below. | raw/CSV Files/08_intraday_index_ID-AEP_2020_to_2026_UTC.csv |
-| reBAP (imbalance price) | 15 minutes | netztransparenz.de | | | quality-assured about the 20th working day of the next month (VERIFY) | data/raw/ |
-| Load (actual and TSO forecast) | 15 minutes | SMARD / ENTSO-E | | | | data/raw/ |
-| Solar generation (actual and forecast) | 15 minutes | SMARD / ENTSO-E | | | | data/raw/ |
-| Wind generation (actual and forecast) | 15 minutes | SMARD / ENTSO-E | | | | data/raw/ |
-| Weather (forecast as issued, and observed) | _TODO_ | DWD open data / Open-Meteo | | | | data/raw/ |
-| Holidays | daily | `holidays` Python package | | | | data/raw/ |
-| Imbalance regulation text(s) | n/a | netztransparenz.de, BNetzA, EUR-Lex | | | amendments | data/regulations/ |
+| Day-ahead price (DE-LU) | 15 minutes from 2025-10-01; hourly values repeated before | [SMARD](https://www.smard.de/en/downloadcenter/download-market-data/) | [CC BY 4.0](https://www.smard.de/en/datennutzung), credit "Bundesnetzagentur \| SMARD.de" | 2023-10-01 to 2026-11-28 (local days; last day partial) | All of 2026-11-21 blank (96 quarter-hours). `DE/AT/LU` column empty | `raw/CSV Files/05_*.csv` |
+| Intraday price (ID-AEP index) | 15 minutes | [netztransparenz.de](https://www.netztransparenz.de/en/Balancing-Capacity/Imbalance-price) | No data licence found; copyright notice applies ([terms](#netztransparenzde-usage-terms-checked-2026-12-08)) | 2020-07-01 to 2026-11-28 | No gaps or blanks. Revisions unverified. Late trades only; full intraday history is paid | `raw/CSV Files/08_*.csv` |
+| reBAP (imbalance price) | 15 minutes | [netztransparenz.de](https://www.netztransparenz.de/en/Balancing-Capacity/Imbalance-price) | No data licence found; copyright notice applies ([terms](#netztransparenzde-usage-terms-checked-2026-12-08)) | 2014-01-01 to 2026-11-14 | No gaps; 2026-11-15 not yet published. Values can be revised until the 20th working day of the following month | `raw/CSV Files/07_*.csv` |
+| Load (actual and TSO forecast), Germany | 15 minutes, MWh per interval | [SMARD](https://www.smard.de/en/downloadcenter/download-market-data/) | [CC BY 4.0](https://www.smard.de/en/datennutzung), credit "Bundesnetzagentur \| SMARD.de" | 2023-10-01 to 2026-11-28 (local days; last day partial) | Actual: last 11 intervals blank. Forecast: none. National series; the portfolio proxy is the TransnetBW row below | `raw/CSV Files/01_*.csv`, `02_*.csv` |
+| Load (actual and TSO forecast), TransnetBW (portfolio proxy, ADR-0002) | 15 minutes, MWh per interval | [SMARD](https://www.smard.de/en/downloadcenter/download-market-data/) | [CC BY 4.0](https://www.smard.de/en/datennutzung), credit "Bundesnetzagentur \| SMARD.de" | 2023-10-01 to 2026-11-28 (full local days) | Grid load: none, actual or forecast. Blanks: forecast residual load 96, actual pumped storage and residual load 1 each | `raw/CSV Files/10_*.csv`, `11_*.csv` |
+| Solar and wind generation (actual and day-ahead forecast), Germany | 15 minutes, MWh per interval | [SMARD](https://www.smard.de/en/downloadcenter/download-market-data/) | [CC BY 4.0](https://www.smard.de/en/datennutzung), credit "Bundesnetzagentur \| SMARD.de" | 2023-10-01 to 2026-11-28 (local days; last day partial) | Actual: last 10 intervals blank. Forecast: none. `Nuclear` column mostly empty | `raw/CSV Files/03_*.csv`, `04_*.csv` |
+| Installed capacity, Germany | 15 minutes (one value repeated) | [SMARD](https://www.smard.de/en/downloadcenter/download-market-data/) | [CC BY 4.0](https://www.smard.de/en/datennutzung), credit "Bundesnetzagentur \| SMARD.de" | 2025-10-01 to 2026-11-28 | `Nuclear` column empty | `raw/CSV Files/06_*.csv` |
+| Weather (forecasts as issued and latest run), 10 points | hourly | [Open-Meteo Previous Runs API](https://open-meteo.com/en/docs/previous-runs-api) | CC BY 4.0, non-commercial free tier (VERIFY) | 2024-01-01 to 2026-11-28 (UTC) | Day-1/day-2 columns empty at the start (until late January; wind until mid February 2024). No later blanks. No observed weather | `raw/weather/09_*.csv` |
+| Holidays | daily | `holidays` Python package | n/a | not generated yet | n/a | none |
+| Imbalance regulation text(s) | n/a | netztransparenz.de, BNetzA, EUR-Lex (links in the domain primer) | check before committing any | not downloaded | amendments | `regulations/` (empty) |
+
+Blank-value counts were checked on the UTC-converted files on 2026-12-08.
 
 Folders: `raw/` as downloaded; `interim/` cleaned; `processed/` features and forecasts; `snapshots/` the frozen days used by the public demo; `regulations/` source PDFs (check redistribution terms before committing any).
 
@@ -39,6 +42,21 @@ Findings from profiling (verified):
 - DE-LU price is missing for the whole of 2026-11-21 (96 quarter-hours). Treat as a data gap.
 - Installed capacity repeats one value per quarter-hour; reduce it to change points.
 
+## TransnetBW download log (2026-12-08)
+
+Files `10_transnetbw_actual_load_*.csv` and `11_transnetbw_load_forecast_*.csv`, same format as the national SMARD files. Fetched by POST to `https://www.smard.de/nip-download-manager/nip/download/market-data` (the request behind the download center) with region `TransnetBW`, resolution `quarterhour`, module IDs 5000410, 5004387, 5004359 (actual) and 6000411, 6004362 (forecast), for 2023-10-01 to 2025-10-01 and 2025-10-01 to 2026-11-29 (Berlin midnights). Unlike the national files they do not overlap, and there is no "incl. hydro pumped storage" column.
+
+- 110,884 quarter-hours each, no gaps or duplicates after UTC conversion.
+- Average actual grid load October 2025 to September 2026: 6,474 MW (6,433 to 6,476 MW in the two years before).
+- The TSO forecast averages above actual load (6,923 against 6,474 MW in the same year). Mean absolute percentage error: 8.1% (6.8% over the two years before). Rescaled to the actual average (only possible in hindsight), the same-year error falls to 4.9%, so much of it is a level offset. Check the cause before using it as a benchmark.
+
+## netztransparenz.de usage terms (checked 2026-12-08)
+
+- No data licence (CC BY, DL-DE or similar) and no terms for reusing the CSV exports were found on the home page, the [Impressum](https://www.netztransparenz.de/de-de/Impressum), the imbalance price page or the privacy notice.
+- The Impressum says site content is protected by copyright, and that reproducing pages or their content needs prior written consent from the TSOs unless the law already permits it. It does not say whether this covers the data exports. The German text is binding.
+- Not readable: `/de-de/Nutzungsbedingungen` (HTTP 503) and the WebAPI portal (blank page).
+- Working rule: keep the raw and converted files local (gitignored). Do not publish reBAP or ID-AEP values, including in demo snapshots, until the TSOs have confirmed in writing that it is allowed.
+
 ## reBAP download log (2026-11-28)
 
 File: `raw/CSV Files/07_imbalance_price_reBAP_2013_to_2026_UTC.csv`, from netztransparenz.de (reBAP page, chart export "All data", time zone UTC). Semicolon-separated, German decimal comma, `N.A.` for unpublished values. Columns: `Datum;Zeitzone;von;bis;Einheit;reBAP unterdeckt;reBAP ueberdeckt`.
@@ -54,6 +72,8 @@ Findings from profiling (verified):
 ## ID-AEP download log (2026-11-29)
 
 File: `raw/CSV Files/08_intraday_index_ID-AEP_2020_to_2026_UTC.csv`, from netztransparenz.de (Index Ausgleichsenergiepreis page, "All data", UTC). Semicolon-separated, German decimal comma. Columns: `Datum von;(Uhrzeit) von;Zeitzone;(Uhrzeit) bis;Zeitzone;ID AEP in EUR/MWh`.
+
+Why this index: no free bulk source of quarter-hour intraday prices (ID1/ID3) was found. EPEX history is paid, and Energy-Charts shows the charts but excludes intraday from export for licence reasons.
 
 What it is (from the page): the TSOs' intraday price index. Volume-weighted average price of the last trades of the quarter-hour product in the German continuous intraday market, counting trades until 500 MW of volume is reached (hourly-product trades are added if the quarter-hour product trades less than 500 MW; undefined if the total is under 500 MW). It is a late-intraday price, not an early one (not ID1/ID3). VERIFY the exact current model description before quoting it.
 
@@ -76,9 +96,9 @@ What was pulled:
 
 Findings from profiling (verified):
 - Lead-time columns are empty at the start: temperature, cloud and radiation from 2024-01-19 12:00 (day1) and 2024-01-20 12:00 (day2); wind from 2024-02-16 06:00 and 2024-02-17 06:00. So as-issued weather does not exist for load/price history before late Jan to mid Feb 2024, and training on it has to start there.
-- A handful of extra missing wind values exist beyond the start-up gap (the totals do not divide evenly across the 10 points); locate them before modelling.
+- Wind start-up gaps differ slightly between points; there are no blank day-1/day-2 wind values from March 2024 on.
 - The versions really differ: mean absolute difference from the latest run is about 0.7 degC (day1) and 1.0 degC (day2) for temperature, 3.6 and 4.7 km/h for wind, 23 and 27 W/m2 for radiation. So using the latest-run column as a feature would leak.
-- Leakage design point for the day-ahead decision (about 12:00 on D-1, VERIFY gate closure): `_previous_day1` for a valid hour on day D was issued 24 h earlier. That is before the decision for hours before about 12:00 on D, but after it for later hours. Choose per hour (day1 for the morning, day2 for the afternoon and evening) or use day2 throughout, and say which in the assumptions log.
+- Leakage design point for the day-ahead decision (gate closure 12:00 German time on D-1): `_previous_day1` for a valid hour on day D was issued 24 h earlier. That is before the decision for hours before about 12:00 on D, but after it for later hours. Choose per hour (day1 for the morning, day2 for the afternoon and evening) or use day2 throughout, and say which in the assumptions log.
 - The Historical Forecast API (stitched first hours of each run) was deliberately not used: it behaves like a nowcast and would leak into a D-1 decision.
 
 ## Reproducing the downloads
