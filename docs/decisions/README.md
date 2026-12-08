@@ -5,7 +5,7 @@ One file per decision, copied from [0000-template.md](0000-template.md). Status:
 | ADR | Decision | Options to compare | Closed in phase |
 |---|---|---|---|
 | [0001](0001-llm-never-does-arithmetic.md) | LLM never does arithmetic | accepted (worked example) | 0 |
-| 0002 | Data sources and portfolio proxy | one TSO control area scaled down vs. BDEW standard load profiles vs. national load scaled; SMARD vs. ENTSO-E vs. Energy-Charts; free intraday averages vs. paid EPEX data; what to do about gaps | 0 |
+| [0002](0002-data-sources-and-proxy.md) | Data sources and portfolio proxy | one TSO control area scaled down vs. BDEW standard load profiles vs. national load scaled; SMARD vs. ENTSO-E vs. Energy-Charts; free intraday averages vs. paid EPEX data; what to do about gaps | 0 |
 | 0003 | Imbalance-rule encoding | rules-as-data (YAML) vs. code constants vs. RAG-extracted rules; versioning by effective date | 2 |
 | 0004 | Forecast models and uncertainty | seasonal-naive vs. gradient boosting vs. quantile regression vs. neural; how to produce P10/P50/P90 | 5 |
 | 0005 | Solver and imbalance treatment | OR-Tools vs. PuLP/HiGHS; scenarios vs. piecewise-linear expected imbalance cost; binaries vs. convexity; cycling cost; no deliberate deviation | 6 |
