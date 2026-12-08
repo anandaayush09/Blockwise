@@ -82,3 +82,27 @@ This decision is right for what is known now. If I need to account for the effec
 
 ## 60-second defence
 "A supplier's customer load is private, so I needed a public stand-in. I use the TransnetBW control area: real, free, quarter-hourly consumption. It is harder to predict than the national total: repeating last week's value misses by 7.1% against 5.5% for Germany, over October 2025 to September 2026. I scale it to a 200 MW average, so the project simulates one supplier and not a whole region, and its trades stay small beside the market. The main weakness is that a regional curve is smoother than a real portfolio, so my forecast error and imbalance costs are probably optimistic. I treat the euro figures as results for this simulated supplier, not as what a real company would save."
+
+## Examples behind the reasoning
+
+**Why a larger group is smoother.** Guess how many cups of coffee get drunk tomorrow. With 5 friends, one falling ill drops the total by 20%. With 5,000 people, some drink more and others less, and the changes largely cancel out.
+
+```
+Easiest to forecast                          Hardest to forecast
+All Germany  -->  TransnetBW  -->  a real 200 MW supplier
+```
+
+**Why scaling does not add the noise back.** If demand in the region rises 5%, the scaled copy rises exactly 5%. It is a large crowd drawn small.
+
+**Why the effect on savings is unknown.** The euro figures below are made up to show the logic; they are not results.
+
+| | Simple method | BlockWise | Savings |
+|---|---|---|---|
+| Real, jumpy supplier | 100 EUR | 80 EUR | 20 EUR |
+| Smoother copy | 70 EUR | 55 EUR | 15 EUR |
+
+Here the savings shrink; with other numbers they could grow.
+
+**Price-taker.** One shopper buying apples does not change the supermarket's price. A miss of about 14 MW beside 500 MW of trades is treated the same way.
+
+**A forecast with a level offset.** A bathroom scale that always reads 3 kg heavy is easy to improve on, and doing so proves little. The same applies to beating the TransnetBW forecast before its 450 MW offset is explained.
